@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Srividya Blush Bow Studio | Handmade Bows, Salem</title>
+<meta name="description" content="Srividya Blush Bow Studio — handmade hair bows, gift ribbons and bow hampers, made with love in Salem." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Tailwind (CDN, no build step required) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          cream:   "#FBF5F0",
+          blush:   "#EFC3C7",
+          rose:    "#C97B84",
+          deeprose:"#A85560",
+          plum:    "#3B2429",
+          gold:    "#C9A15A",
+        },
+        fontFamily: {
+          display: ['"Playfair Display"', 'serif'],
+          body: ['"Poppins"', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+
+<!-- React 18 + Babel (single-file, no build tooling) — versions pinned so a CDN update can't break this file -->
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Poppins', sans-serif; background-color: #FBF5F0; }
+  h1, h2, h3, .font-display { font-family: 'Playfair Display', serif; }
+
+  /* Signature ribbon divider */
+  .ribbon-divider { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .ribbon-divider .line { height: 1px; width: 56px; background: #C9A15A; opacity: 0.6; }
+
+  /* Visible keyboard focus (accessibility) */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid #A85560;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Reduced motion respect */
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+
+  .fade-in { animation: fadeIn 0.6s ease-out both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="text-plum antialiased">
+
+<div id="root">
+  <!-- If React never mounts (e.g. no internet on first load), this message stays visible instead of a blank page -->
+  <div style="max-width:640px;margin:80px auto;padding:32px;text-align:center;font-family:sans-serif;color:#3B2429;">
+    <h1 style="font-size:22px;margin-bottom:12px;">Loading Srividya Blush Bow Studio…</h1>
+    <p style="color:#7a5c5f;line-height:1.6;">
+      If this message doesn't disappear in a few seconds, check your internet
+      connection — this page loads React, Tailwind and fonts from the internet
+      the first time it opens. Then hard-refresh with Ctrl+Shift+R.
+    </p>
+  </div>
+</div>
+
+<script>
+  // Catches any script failure (blocked CDN, syntax error, etc.) and shows it on the page
+  // instead of leaving a silent blank screen.
+  window.addEventListener("error", function (e) {
+    const root = document.getElementById("root");
+    if (root && !root.dataset.reactMounted) {
+      root.innerHTML =
+        '<div style="max-width:640px;margin:80px auto;padding:32px;text-align:center;font-family:sans-serif;color:#A85560;">' +
+        '<h1 style="font-size:20px;margin-bottom:12px;">Something failed to load</h1>' +
+        '<p style="color:#3B2429;line-height:1.6;font-size:14px;">' + (e.message || "Unknown error") + '</p>' +
+        '<p style="color:#7a5c5f;line-height:1.6;font-size:13px;margin-top:12px;">Open DevTools (F12) → Console tab to see the full error, or check your internet connection.</p>' +
+        '</div>';
+    }
+  });
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useCallback } = React;
+
+/* ---------------------------------------------------------
+   STATIC CONTENT
+--------------------------------------------------------- */
+
+/* ---------------------------------------------------------
+   IMAGES
+   These are neutral placeholder photos (from a free stock
+   placeholder service) so the layout looks complete.
+   Replace each URL below with your own product/studio photos
+   whenever you're ready — same spot, same size guidance in
+   the comment, everything else keeps working automatically.
+--------------------------------------------------------- */
+
+const IMAGES = {
+  hero: "https://picsum.photos/seed/srividya-hero/900/900",           // square, studio/product hero shot
+  about: "https://picsum.photos/seed/srividya-about/900/700",         // Srividya at work / the studio space
+  products: {
+    p1: "https://picsum.photos/seed/srividya-p1/600/450",
+    p2: "https://picsum.photos/seed/srividya-p2/600/450",
+    p3: "https://picsum.photos/seed/srividya-p3/600/450",
+    p4: "https://picsum.photos/seed/srividya-p4/600/450",
+    p5: "https://picsum.photos/seed/srividya-p5/600/450",
+    p6: "https://picsum.photos/seed/srividya-p6/600/450",
+  },
+  blog: {
+    b1: "https://picsum.photos/seed/srividya-b1/700/450",
+    b2: "https://picsum.photos/seed/srividya-b2/700/450",
+    b3: "https://picsum.photos/seed/srividya-b3/700/450",
+  },
+};
+
+const BUSINESS = {
+  name: "Srividya Blush Bow Studio",
+  city: "Salem, Tamil Nadu",
+  whatsapp: "919876543210", // TODO: replace with the real WhatsApp number (country code + number, no + or spaces)
+  email: "hello@srividyablushbows.example", // TODO: replace with the real email address
+  hours: [
+    { day: "Monday – Friday", time: "10:00 AM – 7:00 PM" },
+    { day: "Saturday", time: "10:00 AM – 8:00 PM" },
+    { day: "Sunday", time: "By appointment only" },
+  ],
+};
+
+const PRODUCTS = [
+  {
+    id: "p1",
+    name: "Classic Hair Bow Set",
+    price: "₹249",
+    desc: "A set of 3 hand-tied grosgrain bows, in colours picked to match her favourite outfit.",
+    tag: "Bestseller",
+    image: IMAGES.products.p1,
+  },
+  {
+    id: "p2",
+    name: "Bridal Ribbon Bow",
+    price: "₹599",
+    desc: "Satin and pearl detailing for the bride, bridesmaids, or a flower girl's hair.",
+    tag: "Made to order",
+    image: IMAGES.products.p2,
+  },
+  {
+    id: "p3",
+    name: "Gift Wrap Bow Trio",
+    price: "₹199",
+    desc: "Oversized bows for birthday and festival gifts — no wrapping paper required.",
+    tag: null,
+    image: IMAGES.products.p3,
+  },
+  {
+    id: "p4",
+    name: "Newborn Headband Bow",
+    price: "₹179",
+    desc: "Soft stretch headband with a small, gentle bow for baby's first photos.",
+    tag: "New",
+    image: IMAGES.products.p4,
+  },
+  {
+    id: "p5",
+    name: "Festival Hamper Bows",
+    price: "₹899",
+    desc: "A set of 6 statement bows for Diwali and Pongal hampers, in gold and blush tones.",
+    tag: "Seasonal",
+    image: IMAGES.products.p5,
+  },
+  {
+    id: "p6",
+    name: "Custom Colour Match",
+    price: "From ₹299",
+    desc: "Send us a fabric swatch or a photo — we'll tie a bow to match it exactly.",
+    tag: "Popular with relatives",
+    image: IMAGES.products.p6,
+  },
+];
+
+const BLOG_POSTS = [
+  {
+    id: "b1",
+    title: "How I tied my very first bow at my kitchen table",
+    date: "March 2026",
+    excerpt: "Three years ago this studio was a spool of ribbon and a lot of patience. Here's how it started, and why I still tie every bow myself.",
+    image: IMAGES.blog.b1,
+  },
+  {
+    id: "b2",
+    title: "Choosing bow colours for a Tamil wedding",
+    date: "January 2026",
+    excerpt: "From the mehendi to the reception — a short guide to picking ribbon shades that photograph beautifully against silk sarees.",
+    image: IMAGES.blog.b2,
+  },
+  {
+    id: "b3",
+    title: "Caring for your grosgrain bows so they last for years",
+    date: "November 2025",
+    excerpt: "A few simple habits — how to store them, how to reshape a loop that's gone flat, and what to keep them away from.",
+    image: IMAGES.blog.b3,
+  },
+];
+
+const NAV_ITEMS = [
+  { id: "home", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "shop", label: "Shop" },
+  { id: "blog", label: "Blog" },
+  { id: "contact", label: "Contact" },
+];
+
+/* ---------------------------------------------------------
+   SMALL SHARED COMPONENTS
+--------------------------------------------------------- */
+
+function BowMark({ className = "w-8 h-8" }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
+      <path d="M24 24c-4-8-14-12-19-8-4 3-3 11 4 14 6 2.5 12 .5 15-6z" fill="#EFC3C7" stroke="#A85560" strokeWidth="1.5" strokeLinejoin="round"/>
+      <path d="M24 24c4-8 14-12 19-8 4 3 3 11-4 14-6 2.5-12 .5-15-6z" fill="#EFC3C7" stroke="#A85560" strokeWidth="1.5" strokeLinejoin="round"/>
+      <circle cx="24" cy="24" r="4.5" fill="#C9A15A" stroke="#A85560" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+function ImageWithFallback({ src, alt, className = "" }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className={`bg-blush/50 flex items-center justify-center ${className}`}>
+        <BowMark className="w-16 h-16" />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`object-cover ${className}`}
+    />
+  );
+}
+
+function RibbonDivider() {
+  return (
+    <div className="ribbon-divider my-10" role="presentation">
+      <span className="line"></span>
+      <BowMark className="w-5 h-5" />
+      <span className="line"></span>
+    </div>
+  );
+}
+
+function SectionEyebrow({ children }) {
+  return (
+    <p className="uppercase tracking-[0.2em] text-xs font-semibold text-deeprose mb-3">
+      {children}
+    </p>
+  );
+}
+
+function PrimaryButton({ children, onClick, href, as = "button", type = "button", className = "" }) {
+  const base = "inline-flex items-center justify-center gap-2 bg-deeprose hover:bg-plum text-cream font-semibold px-7 py-3 rounded-full transition-colors duration-200 shadow-sm";
+  if (as === "a") {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={`${base} ${className}`}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button type={type} onClick={onClick} className={`${base} ${className}`}>
+      {children}
+    </button>
+  );
+}
+
+function SecondaryButton({ children, onClick, className = "" }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-2 border-2 border-deeprose text-deeprose hover:bg-deeprose hover:text-cream font-semibold px-7 py-3 rounded-full transition-colors duration-200 ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function whatsappOrderLink(productName) {
+  const text = encodeURIComponent(
+    `Hi Srividya Blush Bow Studio! I'd like to order: ${productName}. Could you tell me more about availability?`
+  );
+  return `https://wa.me/${BUSINESS.whatsapp}?text=${text}`;
+}
+
+/* ---------------------------------------------------------
+   NAVBAR
+--------------------------------------------------------- */
+
+function Navbar({ page, setPage }) {
+  const [open, setOpen] = useState(false);
+
+  const go = useCallback((id) => {
+    setPage(id);
+    setOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [setPage]);
+
+  return (
+    <header className="sticky top-0 z-40 bg-cream/90 backdrop-blur border-b border-blush">
+      <nav className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between" aria-label="Main navigation">
+        <button
+          onClick={() => go("home")}
+          className="flex items-center gap-3"
+          aria-label="Srividya Blush Bow Studio — go to home"
+        >
+          <BowMark className="w-9 h-9" />
+          <span className="font-display text-lg sm:text-xl font-semibold text-plum leading-tight text-left">
+            Srividya<br className="hidden sm:block" /> <span className="font-normal">Blush Bow Studio</span>
+          </span>
+        </button>
+
+        <ul className="hidden md:flex items-center gap-8">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.id}>
+              <button
+                onClick={() => go(item.id)}
+                className={`text-sm font-medium tracking-wide transition-colors ${
+                  page === item.id ? "text-deeprose" : "text-plum/70 hover:text-deeprose"
+                }`}
+                aria-current={page === item.id ? "page" : undefined}
+              >
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden md:block">
+          <PrimaryButton as="a" href={whatsappOrderLink("a custom order")} className="px-5 py-2.5 text-sm">
+            Order Now
+          </PrimaryButton>
+        </div>
+
+        <button
+          className="md:hidden p-2 text-plum"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-label={open ? "Close menu" : "Open menu"}
+        >
+          {open ? (
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M6 18L18 6" /></svg>
+          ) : (
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          )}
+        </button>
+      </nav>
+
+      {open && (
+        <div className="md:hidden border-t border-blush bg-cream px-5 pb-6 pt-2 fade-in">
+          <ul className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <button
+                  onClick={() => go(item.id)}
+                  className={`w-full text-left py-3 text-base font-medium border-b border-blush/60 ${
+                    page === item.id ? "text-deeprose" : "text-plum/80"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4">
+            <PrimaryButton as="a" href={whatsappOrderLink("a custom order")} className="w-full">
+              Order Now
+            </PrimaryButton>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+/* ---------------------------------------------------------
+   FOOTER
+--------------------------------------------------------- */
+
+function Footer({ setPage }) {
+  const go = (id) => { setPage(id); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  return (
+    <footer className="bg-plum text-cream mt-24">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 grid gap-10 sm:grid-cols-3">
+        <div>
+          <div className="flex items-center gap-3 mb-3">
+            <BowMark className="w-7 h-7" />
+            <span className="font-display text-lg">Srividya Blush Bow Studio</span>
+          </div>
+          <p className="text-cream/70 text-sm leading-relaxed">
+            Hand-tied bows, made one ribbon at a time in {BUSINESS.city}.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="font-display text-base mb-3 text-gold">Explore</h3>
+          <ul className="space-y-2 text-sm text-cream/80">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <button onClick={() => go(item.id)} className="hover:text-cream transition-colors">
+                  {item.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-display text-base mb-3 text-gold">Reach us</h3>
+          <ul className="space-y-2 text-sm text-cream/80">
+            <li>{BUSINESS.email}</li>
+            <li>Salem, Tamil Nadu</li>
+            {BUSINESS.hours.map((h) => (
+              <li key={h.day}>{h.day}: {h.time}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-cream/10 py-5 text-center text-xs text-cream/50">
+        © {new Date().getFullYear()} Srividya Blush Bow Studio. Made with love for friends &amp; family.
+      </div>
+    </footer>
+  );
+}
+
+/* ---------------------------------------------------------
+   HOME PAGE
+--------------------------------------------------------- */
+
+function Home({ setPage }) {
+  const go = (id) => { setPage(id); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  return (
+    <div className="fade-in">
+      {/* Hero */}
+      <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-16 grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <SectionEyebrow>Handmade in Salem</SectionEyebrow>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.1] text-plum">
+            Every bow is tied by hand, <span className="text-deeprose italic">just for you.</span>
+          </h1>
+          <p className="mt-6 text-plum/75 text-base sm:text-lg leading-relaxed max-w-md">
+            Srividya Blush Bow Studio makes hair bows, gift ribbons, and bow hampers
+            for the people you love — from a first birthday to a bride's big day.
+            No two loops are ever exactly alike, and that's the point.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <PrimaryButton onClick={() => go("shop")}>
+              Shop Now
+            </PrimaryButton>
+            <SecondaryButton onClick={() => go("about")}>
+              Our Story
+            </SecondaryButton>
+          </div>
+        </div>
+
+        <div className="relative">
+          <div className="aspect-square rounded-[2rem] bg-blush/60 overflow-hidden">
+            <ImageWithFallback
+              src={IMAGES.hero}
+              alt="A hand-tied blush bow from Srividya Blush Bow Studio"
+              className="w-full h-full"
+            />
+          </div>
+          <div className="absolute -bottom-6 -left-6 bg-cream border border-blush rounded-2xl px-6 py-4 shadow-md hidden sm:block">
+            <p className="font-display text-2xl text-deeprose leading-none">300+</p>
+            <p className="text-xs text-plum/60 mt-1">bows tied for local families</p>
+          </div>
+        </div>
+      </section>
+
+      <RibbonDivider />
+
+      {/* Why us strip */}
+      <section className="max-w-6xl mx-auto px-5 sm:px-8 py-10">
+        <div className="grid sm:grid-cols-3 gap-8 text-center">
+          {[
+            { title: "Tied by hand", body: "Every single bow is shaped and stitched by Srividya herself, never machine-pressed." },
+            { title: "Colour-matched", body: "Send a photo of the outfit or gift, and we'll match ribbon shades exactly." },
+            { title: "Local & personal", body: "Based right here in Salem — order on WhatsApp and pick up, or we'll deliver." },
+          ].map((f) => (
+            <div key={f.title} className="px-4">
+              <h3 className="font-display text-xl text-plum mb-2">{f.title}</h3>
+              <p className="text-sm text-plum/65 leading-relaxed">{f.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <RibbonDivider />
+
+      {/* Featured products */}
+      <section className="max-w-6xl mx-auto px-5 sm:px-8 py-10">
+        <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
+          <div>
+            <SectionEyebrow>A few favourites</SectionEyebrow>
+            <h2 className="font-display text-3xl text-plum">What people are ordering</h2>
+          </div>
+          <button onClick={() => go("shop")} className="text-sm font-semibold text-deeprose hover:underline">
+            View full shop →
+          </button>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {PRODUCTS.slice(0, 3).map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+
+      {/* Blog teaser */}
+      <section className="bg-blush/30 mt-16 py-16">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+          <SectionEyebrow>From the studio journal</SectionEyebrow>
+          <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
+            <h2 className="font-display text-3xl text-plum">Read the latest post</h2>
+            <button onClick={() => go("blog")} className="text-sm font-semibold text-deeprose hover:underline">
+              Read the blog →
+            </button>
+          </div>
+          <BlogCard post={BLOG_POSTS[0]} onRead={() => go("blog")} />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
+   ABOUT PAGE
+--------------------------------------------------------- */
+
+function About() {
+  return (
+    <div className="fade-in max-w-4xl mx-auto px-5 sm:px-8 py-16">
+      <SectionEyebrow>Our story</SectionEyebrow>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum leading-tight mb-8">
+        A kitchen table, a spool of ribbon, and a lot of patience.
+      </h1>
+
+      <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-blush/40 mb-10">
+        <ImageWithFallback
+          src={IMAGES.about}
+          alt="Srividya tying bows at her home studio in Salem"
+          className="w-full h-full"
+        />
+      </div>
+
+      <div className="space-y-6 text-plum/80 leading-relaxed text-base sm:text-lg">
+        <p>
+          Srividya Blush Bow Studio began the way most good things in Salem begin —
+          with a family occasion that needed a little more care than a store-bought
+          bow could give. A cousin's wedding, a stack of ribbon left over, and a
+          promise: "let me try tying it myself."
+        </p>
+        <p>
+          What started as a favour for family became a small studio run from home,
+          one spool at a time. Today, we still tie every bow by hand — no machines,
+          no shortcuts — because the people who order from us are, more often than
+          not, friends, neighbours, and relatives who trust us with their most
+          special days.
+        </p>
+        <p>
+          We keep the studio small on purpose. It means we can match a ribbon to
+          the exact shade of your saree, remember which bow your daughter loved
+          last year, and reply to your WhatsApp message ourselves.
+        </p>
+      </div>
+
+      <RibbonDivider />
+
+      <div className="grid sm:grid-cols-2 gap-8 mt-8">
+        <div className="bg-blush/25 rounded-2xl p-8">
+          <h2 className="font-display text-2xl text-plum mb-3">Why we're different</h2>
+          <ul className="space-y-3 text-plum/75 text-sm leading-relaxed">
+            <li>• Every bow is hand-tied — not pressed by machine.</li>
+            <li>• We colour-match to your outfit, saree, or gift wrap on request.</li>
+            <li>• Small batches only, so quality never gets rushed.</li>
+            <li>• Local pickup and delivery across Salem.</li>
+          </ul>
+        </div>
+        <div className="bg-blush/25 rounded-2xl p-8">
+          <h2 className="font-display text-2xl text-plum mb-3">What guides us</h2>
+          <ul className="space-y-3 text-plum/75 text-sm leading-relaxed">
+            <li>• Treat every order like it's for our own family — because it often is.</li>
+            <li>• Never compromise on the ribbon quality, even for smaller orders.</li>
+            <li>• Keep prices fair for the people who supported us from day one.</li>
+            <li>• Say yes to the strange, specific, sentimental requests.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
+   SHOP PAGE
+--------------------------------------------------------- */
+
+function ProductCard({ product }) {
+  return (
+    <article className="bg-white/70 border border-blush rounded-2xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-200">
+      <div className="aspect-[4/3] rounded-xl bg-blush/40 overflow-hidden mb-5">
+        <ImageWithFallback
+          src={product.image}
+          alt={product.name}
+          className="w-full h-full"
+        />
+      </div>
+      {product.tag && (
+        <span className="self-start text-[11px] uppercase tracking-wide font-semibold text-gold bg-plum px-2.5 py-1 rounded-full mb-3">
+          {product.tag}
+        </span>
+      )}
+      <h3 className="font-display text-xl text-plum mb-1">{product.name}</h3>
+      <p className="text-sm text-plum/65 leading-relaxed flex-1">{product.desc}</p>
+      <div className="flex items-center justify-between mt-5">
+        <span className="font-display text-lg text-deeprose">{product.price}</span>
+        <PrimaryButton as="a" href={whatsappOrderLink(product.name)} className="px-4 py-2 text-sm">
+          Order
+        </PrimaryButton>
+      </div>
+    </article>
+  );
+}
+
+function Shop() {
+  return (
+    <div className="fade-in max-w-6xl mx-auto px-5 sm:px-8 py-16">
+      <SectionEyebrow>Shop</SectionEyebrow>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum mb-4">Bows for every occasion</h1>
+      <p className="text-plum/70 max-w-2xl mb-12 leading-relaxed">
+        Tap "Order" on anything you like and it'll open a WhatsApp message to the
+        studio with the item filled in — just confirm colours, quantity, and
+        pickup or delivery, and we'll take it from there.
+      </p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {PRODUCTS.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+
+      <div className="mt-14 bg-plum text-cream rounded-2xl p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div>
+          <h2 className="font-display text-2xl mb-2">Don't see what you need?</h2>
+          <p className="text-cream/70 text-sm max-w-md">
+            Tell us the occasion, colours, and quantity — we'll tie something custom for you.
+          </p>
+        </div>
+        <PrimaryButton as="a" href={whatsappOrderLink("a custom bow request")} className="bg-gold hover:bg-cream hover:text-plum text-plum whitespace-nowrap">
+          Request Custom Order
+        </PrimaryButton>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
+   BLOG PAGE
+--------------------------------------------------------- */
+
+function BlogCard({ post, onRead }) {
+  return (
+    <article className="bg-white/70 border border-blush rounded-2xl overflow-hidden">
+      <div className="aspect-[16/9] bg-blush/40">
+        <ImageWithFallback src={post.image} alt={post.title} className="w-full h-full" />
+      </div>
+      <div className="p-7 sm:p-8">
+        <p className="text-xs uppercase tracking-wide text-deeprose font-semibold mb-2">{post.date}</p>
+        <h3 className="font-display text-2xl text-plum mb-3 leading-snug">{post.title}</h3>
+        <p className="text-plum/70 text-sm leading-relaxed mb-5">{post.excerpt}</p>
+        <button onClick={onRead} className="text-sm font-semibold text-deeprose hover:underline">
+          Read more →
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function Blog() {
+  const [openPostId, setOpenPostId] = useState(null);
+  const openPost = useMemo(
+    () => BLOG_POSTS.find((p) => p.id === openPostId) || null,
+    [openPostId]
+  );
+
+  return (
+    <div className="fade-in max-w-4xl mx-auto px-5 sm:px-8 py-16">
+      <SectionEyebrow>Studio journal</SectionEyebrow>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum mb-4">Notes from the ribbon table</h1>
+      <p className="text-plum/70 max-w-2xl mb-12 leading-relaxed">
+        Little stories, tips, and behind-the-scenes notes — mostly written for the
+        friends and family who keep asking how it all started.
+      </p>
+
+      <div className="grid gap-6">
+        {BLOG_POSTS.map((post) => (
+          <BlogCard key={post.id} post={post} onRead={() => setOpenPostId(post.id)} />
+        ))}
+      </div>
+
+      {openPost && (
+        <div
+          className="fixed inset-0 z-50 bg-plum/60 flex items-center justify-center p-5"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="blog-modal-title"
+          onClick={() => setOpenPostId(null)}
+        >
+          <div
+            className="bg-cream max-w-lg w-full rounded-2xl p-8 relative fade-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setOpenPostId(null)}
+              aria-label="Close post"
+              className="absolute top-4 right-4 text-plum/60 hover:text-plum"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M6 18L18 6" /></svg>
+            </button>
+            <p className="text-xs uppercase tracking-wide text-deeprose font-semibold mb-2">{openPost.date}</p>
+            <h2 id="blog-modal-title" className="font-display text-2xl text-plum mb-4">{openPost.title}</h2>
+            <p className="text-plum/75 text-sm leading-relaxed">{openPost.excerpt}</p>
+            <p className="text-plum/60 text-sm leading-relaxed mt-4">
+              (This is a preview studio journal — swap in the full post text whenever you're ready to publish it.)
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
+   CONTACT PAGE
+--------------------------------------------------------- */
+
+function Contact() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | success
+
+  const handleChange = useCallback((e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  }, []);
+
+  const validate = useCallback((values) => {
+    const next = {};
+    if (!values.name.trim()) next.name = "Please tell us your name.";
+    if (!values.email.trim()) {
+      next.email = "Please share an email or phone number.";
+    }
+    if (!values.message.trim()) next.message = "Let us know what you need.";
+    return next;
+  }, []);
+
+  const handleSubmit = useCallback((e) => {
+    e.preventDefault();
+    const foundErrors = validate(form);
+    setErrors(foundErrors);
+    if (Object.keys(foundErrors).length === 0) {
+      setStatus("success");
+      setForm({ name: "", email: "", message: "" });
+    }
+  }, [form, validate]);
+
+  return (
+    <div className="fade-in max-w-5xl mx-auto px-5 sm:px-8 py-16">
+      <SectionEyebrow>Get in touch</SectionEyebrow>
+      <h1 className="font-display text-4xl sm:text-5xl text-plum mb-4">We'd love to hear from you</h1>
+      <p className="text-plum/70 max-w-2xl mb-12 leading-relaxed">
+        Questions about an order, a custom colour, or just want to say hello?
+        Send a note below, or reach us directly on WhatsApp.
+      </p>
+
+      <div className="grid md:grid-cols-5 gap-10">
+        <form onSubmit={handleSubmit} noValidate className="md:col-span-3 space-y-5">
+          <div>
+            <label htmlFor="name" className="block text-sm font-medium text-plum mb-1.5">Your name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              value={form.name}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "name-error" : undefined}
+              className="w-full rounded-xl border border-blush bg-white/80 px-4 py-3 text-sm focus:border-deeprose outline-none"
+              placeholder="e.g. Priya Raman"
+            />
+            {errors.name && <p id="name-error" className="text-xs text-deeprose mt-1.5">{errors.name}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-plum mb-1.5">Email or phone</label>
+            <input
+              id="email"
+              name="email"
+              type="text"
+              value={form.email}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "email-error" : undefined}
+              className="w-full rounded-xl border border-blush bg-white/80 px-4 py-3 text-sm focus:border-deeprose outline-none"
+              placeholder="you@example.com or 98765 43210"
+            />
+            {errors.email && <p id="email-error" className="text-xs text-deeprose mt-1.5">{errors.email}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="message" className="block text-sm font-medium text-plum mb-1.5">Your message</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              value={form.message}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? "message-error" : undefined}
+              className="w-full rounded-xl border border-blush bg-white/80 px-4 py-3 text-sm focus:border-deeprose outline-none resize-none"
+              placeholder="Tell us about the occasion, colours, or quantity you need..."
+            />
+            {errors.message && <p id="message-error" className="text-xs text-deeprose mt-1.5">{errors.message}</p>}
+          </div>
+
+          <PrimaryButton type="submit" as="button">
+            Send Message
+          </PrimaryButton>
+
+          {status === "success" && (
+            <p role="status" className="text-sm text-deeprose font-medium mt-2">
+              Thank you — your message has been noted. We'll reply as soon as we can. 💗
+            </p>
+          )}
+          <p className="text-xs text-plum/50 mt-2">
+            Note: this form runs entirely in your browser as a static file, so
+            messages aren't emailed automatically yet. Connect it to a form
+            service (e.g. Formspree) or your own backend to receive submissions.
+          </p>
+        </form>
+
+        <div className="md:col-span-2 space-y-6">
+          <div className="bg-blush/25 rounded-2xl p-7">
+            <h2 className="font-display text-xl text-plum mb-4">Business hours</h2>
+            <ul className="space-y-2 text-sm text-plum/75">
+              {BUSINESS.hours.map((h) => (
+                <li key={h.day} className="flex justify-between gap-4">
+                  <span>{h.day}</span>
+                  <span className="font-medium text-plum">{h.time}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-plum text-cream rounded-2xl p-7">
+            <h2 className="font-display text-xl mb-3">Prefer WhatsApp?</h2>
+            <p className="text-sm text-cream/70 mb-5 leading-relaxed">
+              Fastest way to reach the studio directly.
+            </p>
+            <PrimaryButton as="a" href={whatsappOrderLink("a general question")} className="bg-gold hover:bg-cream hover:text-plum text-plum w-full">
+              Message on WhatsApp
+            </PrimaryButton>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
+   APP ROOT
+--------------------------------------------------------- */
+
+function App() {
+  const [page, setPage] = useState("home");
+
+  const content = useMemo(() => {
+    switch (page) {
+      case "home": return <Home setPage={setPage} />;
+      case "about": return <About />;
+      case "shop": return <Shop />;
+      case "blog": return <Blog />;
+      case "contact": return <Contact />;
+      default: return <Home setPage={setPage} />;
+    }
+  }, [page]);
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar page={page} setPage={setPage} />
+      <main className="flex-1">{content}</main>
+      <Footer setPage={setPage} />
+    </div>
+  );
+}
+
+const rootEl = document.getElementById("root");
+rootEl.dataset.reactMounted = "true"; // tells the error catcher React has taken over
+const root = ReactDOM.createRoot(rootEl);
+root.render(<App />);
+</script>
+</body>
+</html>
